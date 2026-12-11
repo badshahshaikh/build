@@ -417,9 +417,15 @@ HTML;
 				set_post_thumbnail( $post_id, $main_id );
 			}
 
-			$detail_id = $this->product_image( $product, $index, 'detail' );
-			if ( $detail_id ) {
-				update_post_meta( $post_id, '_b2b_gallery', array( $detail_id ) );
+			$has_real_photo = is_file( 'D:/wordpress-B2B/generated/' . $product['slug'] . '.jpg' );
+			if ( $has_real_photo ) {
+				// Real photo is the thumbnail; no generated detail placeholder needed.
+				update_post_meta( $post_id, '_b2b_gallery', array() );
+			} else {
+				$detail_id = $this->product_image( $product, $index, 'detail' );
+				if ( $detail_id ) {
+					update_post_meta( $post_id, '_b2b_gallery', array( $detail_id ) );
+				}
 			}
 		}
 
@@ -831,6 +837,17 @@ HTML;
 	 * @return int
 	 */
 	private function product_image( $product, $index, $variant ) {
+		// Prefer a real product photo when one is present in generated/.
+		if ( 'main' === $variant ) {
+			$real_photo = 'D:/wordpress-B2B/generated/' . $product['slug'] . '.jpg';
+			if ( is_file( $real_photo ) ) {
+				$real_bits = file_get_contents( $real_photo ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+				if ( $real_bits ) {
+					return $this->attach_image( 'zoriko-' . $product['slug'] . '-main.jpg', $real_bits, 'image/jpeg', $product['title'] );
+				}
+			}
+		}
+
 		$size  = 1200;
 		$image = imagecreatetruecolor( $size, $size );
 
@@ -847,7 +864,7 @@ HTML;
 		// Soft coral shapes.
 		imagefilledellipse( $image, 1010, 130, 520, 520, $soft );
 		imagesetthickness( $image, 3 );
-		imageellipse( $image, 1010, 130, 640, 640, $line );
+		imageellipse( $image, 1010, 130, 640, 640, $hairline );
 		imagefilledellipse( $image, 1080, 1010, 230, 230, $accent );
 
 		$bold = $this->font( true );
