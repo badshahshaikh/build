@@ -4,3 +4,4 @@ wp-config.php
 *.sql
 *.zip
 node_modules/
+.env
