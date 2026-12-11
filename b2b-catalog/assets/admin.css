@@ -1,0 +1,97 @@
+.b2b-admin-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 4px 24px;
+}
+.b2b-admin-grid p {
+	margin: 10px 0;
+}
+.b2b-admin-featured {
+	grid-column: 1 / -1;
+}
+.b2b-specs-table td {
+	padding: 6px 8px;
+	vertical-align: middle;
+}
+.b2b-specs-table .b2b-specs-action {
+	width: 40px;
+	text-align: center;
+}
+.b2b-remove-spec {
+	color: #b32d2e;
+	font-size: 20px;
+	text-decoration: none;
+}
+.b2b-gallery-preview {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+	margin: 10px 0;
+}
+.b2b-gallery-preview li {
+	position: relative;
+	margin: 0;
+	padding: 0;
+}
+.b2b-gallery-preview img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 4px;
+}
+.b2b-gallery-remove {
+	position: absolute;
+	top: 2px;
+	right: 2px;
+	width: 22px;
+	height: 22px;
+	border: 0;
+	border-radius: 50%;
+	background: #b32d2e;
+	color: #fff;
+	line-height: 1;
+	cursor: pointer;
+}
+.b2b-logo-preview img {
+	display: block;
+	max-width: 220px;
+	height: auto;
+	margin: 8px 0;
+	padding: 8px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+}
+.b2b-status {
+	display: inline-block;
+	padding: 3px 9px;
+	border-radius: 99px;
+	background: #f0f0f1;
+	font-size: 12px;
+	font-weight: 600;
+}
+.b2b-status-new {
+	background: #fff1e6;
+	color: #9a4b00;
+}
+.b2b-status-contacted {
+	background: #e7f0ff;
+	color: #0b4f9c;
+}
+.b2b-status-quoted {
+	background: #ecf7ed;
+	color: #146c2e;
+}
+.b2b-status-closed {
+	background: #f0f0f1;
+	color: #50575e;
+}
+.b2b-enquiry-message {
+	padding: 12px;
+	background: #f6f7f7;
+	border-left: 4px solid #0b4f9c;
+}
+@media (max-width: 782px) {
+	.b2b-admin-grid {
+		grid-template-columns: 1fr;
+	}
+}

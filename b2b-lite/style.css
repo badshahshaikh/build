@@ -1,0 +1,17 @@
+/*
+Theme Name: B2B Lite
+Theme URI: https://zoriko.in
+Author: ZORIKO.IN
+Author URI: https://zoriko.in
+Description: A fast, classic WordPress theme for enquiry-only B2B catalogues. No page builder, no jQuery, no WooCommerce.
+Version: 2.0.0
+Requires at least: 6.4
+Tested up to: 7.2
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: b2b-lite
+Tags: business, catalog, custom-menu, featured-images, translation-ready
+*/
+
+/* All front-end CSS is loaded from assets/css/main.css. */

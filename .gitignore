@@ -1,0 +1,6 @@
+.adminpass
+wp-config.php
+*.log
+*.sql
+*.zip
+node_modules/
