@@ -126,6 +126,36 @@
 			}
 		} );
 
+		/* Scroll reveal (transform/opacity only, removed after playing) */
+		var revealEls = document.querySelectorAll( '[data-reveal]' );
+		if ( window.IntersectionObserver && revealEls.length ) {
+			document.documentElement.classList.add( 'reveal-ready' );
+			var revealIO = new IntersectionObserver( function ( entries ) {
+				entries.forEach( function ( entry ) {
+					if ( ! entry.isIntersecting ) {
+						return;
+					}
+					var el = entry.target;
+					var delay = 0;
+					if ( el.parentNode ) {
+						var sibs = Array.prototype.filter.call( el.parentNode.children, function ( n ) {
+							return n.hasAttribute( 'data-reveal' );
+						} );
+						delay = Math.min( sibs.indexOf( el ), 5 ) * 70;
+					}
+					el.style.transitionDelay = delay + 'ms';
+					el.classList.add( 'is-visible' );
+					revealIO.unobserve( el );
+					window.setTimeout( function () {
+						el.removeAttribute( 'data-reveal' );
+					}, 750 + delay );
+				} );
+			}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' } );
+			revealEls.forEach( function ( el ) {
+				revealIO.observe( el );
+			} );
+		}
+
 		/* Product gallery thumbnails */
 		var gallery = document.querySelector( '[data-b2b-gallery-main]' );
 		if ( gallery ) {

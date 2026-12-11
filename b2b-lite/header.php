@@ -21,6 +21,28 @@ $b2b_logo    = $b2b_logo_id ? wp_get_attachment_image_src( $b2b_logo_id, 'medium
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main"><?php esc_html_e( 'Skip to content', 'b2b-lite' ); ?></a>
 
+<?php $b2b_address_flat = isset( $b2b_company['address'] ) ? trim( (string) preg_replace( '/\s+/', ' · ', $b2b_company['address'] ) ) : ''; ?>
+<div class="topbar">
+	<div class="container topbar-inner">
+		<?php if ( $b2b_address_flat ) : ?>
+			<span class="topbar-item"><?php echo b2b_lite_icon( 'map', 13 ); ?><?php echo esc_html( $b2b_address_flat ); ?></span>
+		<?php endif; ?>
+		<?php if ( ! empty( $b2b_company['hours'] ) ) : ?>
+			<span class="topbar-item topbar-hours"><?php echo b2b_lite_icon( 'clock', 13 ); ?><?php echo esc_html( $b2b_company['hours'] ); ?></span>
+		<?php endif; ?>
+		<span class="topbar-spacer"></span>
+		<?php if ( ! empty( $b2b_company['email'] ) ) : ?>
+			<a class="topbar-item" href="mailto:<?php echo esc_attr( $b2b_company['email'] ); ?>"><?php echo b2b_lite_icon( 'mail', 13 ); ?><?php echo esc_html( $b2b_company['email'] ); ?></a>
+		<?php endif; ?>
+		<a class="topbar-item topbar-phone" href="<?php echo esc_url( b2b_tel_url() ); ?>"><?php echo b2b_lite_icon( 'phone', 13 ); ?><?php echo esc_html( $b2b_company['phone'] ?? '' ); ?></a>
+	</div>
+	<div class="container topbar-rotate" aria-hidden="true">
+		<?php if ( $b2b_address_flat ) : ?><span><?php echo b2b_lite_icon( 'map', 13 ); ?><?php echo esc_html( $b2b_address_flat ); ?></span><?php endif; ?>
+		<span><?php echo b2b_lite_icon( 'phone', 13 ); ?><?php echo esc_html( $b2b_company['phone'] ?? '' ); ?></span>
+		<?php if ( ! empty( $b2b_company['email'] ) ) : ?><span><?php echo b2b_lite_icon( 'mail', 13 ); ?><?php echo esc_html( $b2b_company['email'] ); ?></span><?php endif; ?>
+	</div>
+</div>
+
 <header class="site-header" id="site-header">
 	<div class="container header-inner">
 		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">

@@ -10,7 +10,7 @@ $b2b_category  = b2b_get_primary_category();
 $b2b_image_ids = b2b_get_gallery_ids();
 $b2b_image_id  = $b2b_image_ids ? $b2b_image_ids[0] : 0;
 ?>
-<article class="product-card">
+<article class="product-card" data-reveal>
 	<a class="card-media" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
 		<?php b2b_the_picture( $b2b_image_id, 'b2b-card', array( 'sizes' => '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw' ) ); ?>
 	</a>
@@ -19,7 +19,7 @@ $b2b_image_id  = $b2b_image_ids ? $b2b_image_ids[0] : 0;
 			<a class="card-cat" href="<?php echo esc_url( get_term_link( $b2b_category ) ); ?>"><?php echo esc_html( $b2b_category->name ); ?></a>
 		<?php endif; ?>
 		<h2 class="card-title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
-		<p class="card-excerpt-2"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 18, '…' ) ); ?></p>
+		<p class="card-excerpt-2"><?php echo esc_html( wp_trim_words( get_the_excerpt(), 18, 'â€¦' ) ); ?></p>
 		<dl class="card-meta">
 			<?php if ( $b2b_meta['moq'] ) : ?>
 				<div>
