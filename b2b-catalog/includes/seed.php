@@ -106,6 +106,15 @@ class B2B_Seed_Command {
 	 * @return int Attachment ID.
 	 */
 	private function create_logo() {
+		// Prefer the real brand logo when it is present in the project root.
+		$real_logo = 'D:/wordpress-B2B/zoriko-logo.png';
+		if ( is_file( $real_logo ) ) {
+			$real_bits = file_get_contents( $real_logo ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			if ( $real_bits ) {
+				return $this->attach_image( 'zoriko-logo.png', $real_bits, 'image/png', 'Zoriko Gifting and Manufacturing logo' );
+			}
+		}
+
 		$width  = 720;
 		$height = 180;
 		$image  = imagecreatetruecolor( $width, $height );

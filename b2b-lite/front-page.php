@@ -19,7 +19,7 @@ $b2b_cats    = get_terms(
 $b2b_featured_query = new WP_Query(
 	array(
 		'post_type'      => 'product',
-		'posts_per_page' => 4,
+		'posts_per_page' => 3,
 		'meta_key'       => '_b2b_featured',
 		'meta_value'     => '1',
 		'no_found_rows'  => true,
@@ -30,7 +30,7 @@ if ( ! $b2b_featured_query->have_posts() ) {
 	$b2b_featured_query = new WP_Query(
 		array(
 			'post_type'      => 'product',
-			'posts_per_page' => 4,
+			'posts_per_page' => 3,
 			'no_found_rows'  => true,
 		)
 	);
@@ -70,7 +70,7 @@ if ( ! empty( $b2b_featured_query->posts[0] ) ) {
 			<?php endif; ?>
 			<div class="hero-badge">
 				<?php echo b2b_lite_icon( 'star', 26 ); ?>
-				<span><strong><?php esc_html_e( 'MOQ from 25', 'b2b-lite' ); ?></strong><?php esc_html_e( 'Sampling before bulk', 'b2b-lite' ); ?></span>
+				<span><strong><?php esc_html_e( 'MOQ from 25', 'b2b-lite' ); ?></strong> <?php esc_html_e( 'Sampling before bulk', 'b2b-lite' ); ?></span>
 			</div>
 		</div>
 	</div>
@@ -179,10 +179,10 @@ if ( ! empty( $b2b_featured_query->posts[0] ) ) {
 			<a class="btn btn-outline" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>"><?php esc_html_e( 'Discuss your branding', 'b2b-lite' ); ?> <?php echo b2b_lite_icon( 'arrow', 16 ); ?></a>
 		</div>
 		<div class="print-media" aria-hidden="true">
-			<div class="tile"><small><?php esc_html_e( 'Apparel', 'b2b-lite' ); ?></small><?php echo b2b_lite_icon( 'shirt', 40 ); ?></div>
-			<div class="tile"><small><?php esc_html_e( 'Caps', 'b2b-lite' ); ?></small><?php echo b2b_lite_icon( 'cap', 40 ); ?></div>
-			<div class="tile"><small><?php esc_html_e( 'Drinkware', 'b2b-lite' ); ?></small><?php echo b2b_lite_icon( 'bottle', 40 ); ?></div>
-			<div class="tile"><small><?php esc_html_e( 'Gift sets', 'b2b-lite' ); ?></small><?php echo b2b_lite_icon( 'gift', 40 ); ?></div>
+			<div class="tile why-card"><span class="why-icon"><?php echo b2b_lite_icon( 'shirt', 22 ); ?></span><h3><?php esc_html_e( 'Apparel', 'b2b-lite' ); ?></h3></div>
+			<div class="tile why-card"><span class="why-icon"><?php echo b2b_lite_icon( 'cap', 22 ); ?></span><h3><?php esc_html_e( 'Caps', 'b2b-lite' ); ?></h3></div>
+			<div class="tile why-card"><span class="why-icon"><?php echo b2b_lite_icon( 'bottle', 22 ); ?></span><h3><?php esc_html_e( 'Drinkware', 'b2b-lite' ); ?></h3></div>
+			<div class="tile why-card"><span class="why-icon"><?php echo b2b_lite_icon( 'gift', 22 ); ?></span><h3><?php esc_html_e( 'Gift sets', 'b2b-lite' ); ?></h3></div>
 		</div>
 	</div>
 </section>

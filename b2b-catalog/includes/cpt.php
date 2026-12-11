@@ -202,7 +202,7 @@ function b2b_search_form( $form = '' ) {
 
 	return '<form role="search" method="get" class="search-form" action="' . esc_url( home_url( '/' ) ) . '">' .
 		'<label class="screen-reader-text" for="' . esc_attr( $uid ) . '">' . esc_html__( 'Search products', 'b2b-catalog' ) . '</label>' .
-		'<input type="search" id="' . esc_attr( $uid ) . '" name="s" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr__( 'Search products, materials, brands…', 'b2b-catalog' ) . '" />' .
+		'<input type="search" id="' . esc_attr( $uid ) . '" class="search-field" name="s" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr__( 'Search products…', 'b2b-catalog' ) . '" />' .
 		'<input type="hidden" name="post_type" value="product" />' .
 		'<button type="submit" class="search-submit" aria-label="' . esc_attr__( 'Search', 'b2b-catalog' ) . '">' . b2b_icon( 'search', 20 ) . '</button>' .
 		'</form>';
