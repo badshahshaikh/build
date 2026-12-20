@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * B2B Lite theme functions.
  *
@@ -116,6 +116,47 @@ function b2b_lite_assets() {
 	wp_script_add_data( 'b2b-main', 'strategy', 'defer' );
 }
 add_action( 'wp_enqueue_scripts', 'b2b_lite_assets' );
+/**
+ * Seed required WordPress pages once on theme activation.
+ */
+function b2b_lite_seed_pages() {
+	$pages = array(
+		'about' => array(
+			'title'   => __( 'About Us', 'b2b-lite' ),
+			'slug'    => 'about',
+			'content' => "Experience. Expertise. Excellence.\n\nEstablished in 2022, Zoriko is a gifting and manufacturing company specialising in corporate gifting, customised merchandise, promotional products and sports items.\n\nFounded by Haineel Deepak Shah, an MBA and Bachelor of Management Studies graduate with 10+ years of hands-on manufacturing experience, Zoriko combines deep industry knowledge, manufacturing expertise and a commitment to excellence.\n\nWith our corporate office in Kandivali West and our own manufacturing facilities in Mira Road and Kolbad, Thane, we have the infrastructure and capabilities to undertake in-house production of most products across our portfolio. This gives us greater control over quality, consistency, customisation and timely execution.\n\nComplementing our manufacturing capabilities is a trusted network of vendors across diverse product categories, supported by an efficient warehousing, storage and logistics team. This integrated approach enables us to manage orders seamlessly, optimise execution and consistently deliver within committed timelines. We take pride in maintaining an impressive 98–99% order execution success ratio.\n\nOur extensive experience in handling high-volume manufacturing orders for leading multinational corporations (MNCs), coupled with our strong understanding of the sports industry, enables us to cater to diverse business requirements with confidence and precision.\n\nAt Zoriko, we believe in delivering more than just products — we deliver quality, reliability and value through every order.\n\nZoriko – Your Trusted Partner in Gifting & Manufacturing.",
+		),
+		'couriers' => array(
+			'title'   => __( 'Domestic and International Couriers', 'b2b-lite' ),
+			'slug'    => 'domestic-and-international-couriers',
+			'content' => "Domestic and International Couriers\n\nZoriko supports businesses that need reliable movement of gifting and promotional merchandise across India and overseas. Our warehousing, packing and logistics team coordinates with trusted domestic and international courier partners to move samples, approved production and repeat orders.\n\nDomestic couriers: pan-India dispatch through established carrier networks, with packing suited to apparel, bottles and gift sets. We coordinate delivery timelines with your team and share dispatch details once an order is ready.\n\nInternational couriers: for overseas corporate gifting and promotional requirements, we coordinate export documentation, packing and courier handover through experienced partners. Timelines and charges depend on destination, weight, volume and customs requirements.\n\nIf you already have a preferred courier account, share the details with our team and we will coordinate the handover accordingly.\n\nFor current courier options, indicative timelines and a quotation for your shipment, contact our sales team with the delivery city/country, approximate quantity and required delivery date.",
+		),
+	);
+
+	foreach ( $pages as $page ) {
+		$existing = get_page_by_path( $page['slug'], OBJECT, 'page' );
+		$data     = array(
+			'post_title'   => $page['title'],
+			'post_name'    => $page['slug'],
+			'post_content' => $page['content'],
+			'post_status'  => 'publish',
+			'post_type'    => 'page',
+		);
+
+		if ( $existing instanceof WP_Post ) {
+			if ( trim( $existing->post_content ) === trim( $page['content'] ) && $existing->post_title === $page['title'] ) {
+				continue;
+			}
+
+			$data['ID'] = $existing->ID;
+			wp_update_post( $data );
+			continue;
+		}
+
+		wp_insert_post( $data );
+	}
+}
+add_action( 'after_switch_theme', 'b2b_lite_seed_pages' );
 
 /**
  * Preconnect to the font hosts so webfonts arrive faster.
