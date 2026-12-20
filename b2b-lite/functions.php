@@ -93,9 +93,16 @@ function b2b_lite_assets() {
 	);
 
 	wp_enqueue_style(
+		'b2b-icons',
+		'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css',
+		array(),
+		'6.5.2'
+	);
+
+	wp_enqueue_style(
 		'b2b-main',
 		get_template_directory_uri() . '/assets/css/main.css',
-		array(),
+		array( 'b2b-icons' ),
 		file_exists( $css ) ? (string) filemtime( $css ) : B2B_LITE_VERSION
 	);
 
@@ -123,6 +130,7 @@ function b2b_lite_resource_hints( $urls, $relation_type ) {
 			'href'        => 'https://fonts.gstatic.com',
 			'crossorigin' => 'anonymous',
 		);
+		$urls[] = 'https://cdnjs.cloudflare.com';
 	}
 
 	return $urls;
