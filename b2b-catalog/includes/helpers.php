@@ -195,45 +195,99 @@ function b2b_trim_text( $text, $chars = 158 ) {
 /**
  * Render an inline SVG icon.
  *
+ * Clean 24x24 stroke icons (currentColor). Unknown names fall back to a
+ * generic box so the output is never empty.
+ *
  * @param string $name Icon name.
  * @param int    $size Pixel size.
  * @return string
  */
 function b2b_icon( $name, $size = 24 ) {
 	$icons = array(
-		'factory'   => '<path d="M3 21V9l6 3V9l6 3V4h3v17H3Zm3-2h2v-2H6v2Zm4 0h2v-2h-2v2Zm4 0h2v-2h-2v2Zm4 0h1v-9h-1v9Z"/>',
-		'box'       => '<path d="m12 2 9 4.5v11L12 22l-9-4.5v-11L12 2Zm0 2.2L5.8 7.3 12 10.4l6.2-3.1L12 4.2ZM5 8.9v7.7l6 3v-7.7l-6-3Zm8 10.7 6-3V8.9l-6 3v7.7Z"/>',
-		'shirt'     => '<path d="m9 2 3 2 3-2 5 2.5L18.5 9 16 8v13H8V8L5.5 9 4 4.5 9 2Zm1.2 2.2L8.5 5.4 7 4.6 6 7l1 .5 1.6-.8V19h6.8V6.7l1.6.8 1-.5-1-2.4-1.5.8-1.7-1L12 6.2l-1.8-2Z"/>',
-		'cap'       => '<path d="M12 3a9 9 0 0 0-9 9v3h15v-2a5 5 0 0 1 3.2-4.7A9 9 0 0 0 12 3Zm-7 9a7 7 0 0 1 14 0v1H5v-1Zm0 4h14v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-2Z"/>',
-		'pen'       => '<path d="M14.6 3.4 16.4 1.6a1.4 1.4 0 0 1 2 0l4 4a1.4 1.4 0 0 1 0 2l-1.8 1.8-6-6ZM13.2 4.8l6 6L7.8 22H2v-5.8L13.2 4.8ZM4 17.2V20h2.8L16 10.8l-2.8-2.8L4 17.2Z"/>',
-		'key'       => '<path d="M15 2a7 7 0 0 0-6.7 9L2 17.3V22h4.7l1.5-1.5L9.7 22l2-2-1.5-1.5 2-2L14 15A7 7 0 1 0 15 2Zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/>',
-		'bottle'    => '<path d="M10 2h4v3l1.5 3v12a2 2 0 0 1-2 2h-3a2 2 0 0 1-2-2V8L10 5V2Zm2 2v1.2L10.5 8v12h3V8L12 5.2V4Z"/>',
-		'ball'      => '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2c1.6 0 3 .5 4.2 1.4L14 8.5 12 7l-2 1.5L7.8 5.4A8 8 0 0 1 12 4Zm-5.6 2.9L9 10.2 7 11.7l-3.5-1.2a8 8 0 0 1 2.9-3.6ZM4 12l3.6 1.3-1.4 3.6A8 8 0 0 1 4 12Zm4.3 6.2 1.5-3.8L12 15.8l2.2-1.2 1.4 3.6a8 8 0 0 1-7.3 0Zm8.2-1.6L15 12.7l3.5-1.2a8 8 0 0 1-2 4.1Z"/>',
-		'gift'      => '<path d="M20 8h-2.2a3 3 0 0 0-4.4-4L12 5.4 10.6 4A3 3 0 0 0 6.2 8H4v4h2v10h12V12h2V8Zm-9 0H6.2A1 1 0 0 1 8 6.6L11 9.5V8Zm4 0h-2V9.5l3-2.9A1 1 0 0 1 15 8Zm-5 4v8H8v-8h2Zm4 0v8h-2v-8h2Z"/>',
-		'home'      => '<path d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3L12 3Zm0 2.7 5 4.5V19h-2v-6H9v6H7v-8.8l5-4.5Z"/>',
-		'star'      => '<path d="M12 2.5 14.6 8.4l6.4.7-4.8 4.3 1.3 6.3L12 16.6 6.5 19.7l1.3-6.3L3 9.1l6.4-.7L12 2.5Z"/>',
-		'print'     => '<path d="M7 3h10v4H7V3Zm-4 6h18v9h-4v4H7v-4H3V9Zm2 2v5h2v-4h10v4h2v-5H5Zm4 3v4h6v-4H9Z"/>',
-		'tag'       => '<path d="M3 3h8l10 10-8 8L3 11V3Zm3 3v3.2l7.8 7.8L17 15.8 9.2 8H6Zm2 1.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z"/>',
-		'search'    => '<path d="M10.5 3a7.5 7.5 0 1 0 4.7 13.3l5 5 1.4-1.4-5-5A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/>',
-		'phone'     => '<path d="M6.6 2.5 9 7.1 6.9 9.2a16 16 0 0 0 7.9 7.9l2.1-2.1 4.6 2.4v4.1c0 .8-.7 1.5-1.5 1.5C10.6 23 1 13.4 1 4c0-.8.7-1.5 1.5-1.5h4.1Z"/>',
-		'whatsapp'  => '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 2a8 8 0 1 1-4.1 14.8l-.4-.2-2.5.6.7-2.4-.3-.4A8 8 0 0 1 12 4Zm-3.1 4c-.2 0-.5.1-.7.4-.3.3-.8.9-.8 2s.8 2.3.9 2.4c.1.2 1.5 2.4 3.7 3.3 1.8.7 2.2.6 2.6.6.4 0 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.3-1.6-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.6.1-.3-.2-1.2-.5-2.2-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5.3-.5v-.5l-.8-1.8c-.2-.4-.4-.4-.6-.4h-.1Z"/>',
-		'mail'      => '<path d="M2 4h20v16H2V4Zm2.2 2 7.8 6 7.8-6H4.2ZM20 8.6l-8 6.2-8-6.2V18h16V8.6Z"/>',
-		'check'     => '<path d="m9 16.2-3.5-3.5L4 14.2l5 5L20 8.2l-1.5-1.5L9 16.2Z"/>',
-		'truck'     => '<path d="M2 4h12v3h4l4 5v6h-2a3 3 0 0 1-6 0H9a3 3 0 0 1-6 0H2V4Zm12 5v7h.2a3 3 0 0 1 5.6 0H20v-4l-2.7-3H14ZM6 16a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm12 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/>',
-		'shield'    => '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm0 2.2 6 2.3V11c0 3.8-2.4 7.2-6 8.7-3.6-1.5-6-4.9-6-8.7V6.5l6-2.3Zm-1 4.3-3 3 1.4 1.4L11 11.3l3 3 1.4-1.4-4.4-4.4Z"/>',
-		'clock'     => '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-1 3v6l5 3 .9-1.6-3.9-2.3V7h-2Z"/>',
-		'arrow'     => '<path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8-8-8Z"/>',
-		'filter'    => '<path d="M3 5h18v2H3V5Zm3 6h12v2H6v-2Zm3 6h6v2H9v-2Z"/>',
-		'close'     => '<path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4 6.4 5Z"/>',
-		'menu'      => '<path d="M3 6h18v2H3V6Zm0 5h18v2H3v-2Zm0 5h18v2H3v-2Z"/>',
-		'map'       => '<path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 4.5A2.5 2.5 0 1 1 12 11a2.5 2.5 0 0 1 0-5Z"/>',
-		'gst'       => '<path d="M5 2h14v20H5V2Zm2 2v16h10V4H7Zm2 3h6v2H9V7Zm0 4h6v2H9v-2Zm0 4h4v2H9v-2Z"/>',
+		'arrow'   => '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+		'ball'    => '<circle cx="12" cy="12" r="10"/><path d="M11.9 7.8a16 16 0 0 1 10.2 4.1"/><path d="M12 12a13 13 0 0 1-8.7 5"/><path d="M16.8 13.6a16 16 0 0 1-9.3 7.3"/><path d="M20.7 17A13 13 0 0 0 12 12a13 13 0 0 1 0-10"/><path d="M8.2 15.4A16 16 0 0 1 6.5 3.7"/>',
+		'bottle'  => '<path d="M8 2h8"/><path d="M9 2v2.8a4 4 0 0 1-.7 2.2l-.6 1A4 4 0 0 0 7 10.2V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.8a4 4 0 0 0-.7-2.2l-.6-1A4 4 0 0 1 15 4.8V2"/><path d="M7 15a6.5 6.5 0 0 1 5 0 6.5 6.5 0 0 0 5 0"/>',
+		'box'     => '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+		'cap'     => '<path d="M12 4a8 8 0 0 0-8 8v3h16v-3a8 8 0 0 0-8-8Z"/><path d="M4 15v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M12 4v4"/>',
+		'check'   => '<path d="M20 6 9 17l-5-5"/>',
+		'clock'   => '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+		'close'   => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+		'factory' => '<path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.77-.42l-4.46 2.84a.5.5 0 0 1-.77-.42v-2a.5.5 0 0 0-.77-.42L9.77 10.92A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/>',
+		'filter'  => '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
+		'gift'    => '<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>',
+		'gst'     => '<path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.93.6a1.3 1.3 0 0 0 1.4 0l.94-.6a1.3 1.3 0 0 1 1.4 0l.93.6a1.3 1.3 0 0 0 1.4 0l.93-.6a1.3 1.3 0 0 1 1.4 0l.94.6a1.3 1.3 0 0 0 1.4 0l.93-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.93-.6a1.3 1.3 0 0 0-1.4 0l-.94.6a1.3 1.3 0 0 1-1.4 0l-.93-.6a1.3 1.3 0 0 0-1.4 0l-.93.6a1.3 1.3 0 0 1-1.4 0l-.94-.6a1.3 1.3 0 0 0-1.4 0l-.93.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/>',
+		'home'    => '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+		'key'     => '<path d="M2.59 17.41A2 2 0 0 0 2 18.83V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" stroke="none"/>',
+		'mail'    => '<path d="m22 7-8.99 5.73a2 2 0 0 1-2.01 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+		'map'     => '<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+		'menu'    => '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
+		'pen'     => '<path d="M13 21h8"/><path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>',
+		'phone'   => '<path d="M13.83 16.57a1 1 0 0 0 1.21-.3l.36-.47A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.47.35a1 1 0 0 0-.29 1.23 14 14 0 0 0 6.39 6.39"/>',
+		'print'   => '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+		'search'  => '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+		'shield'  => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+		'shirt'   => '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23"/>',
+		'star'    => '<path d="M11.53 2.3a.53.53 0 0 1 .95 0l2.31 4.68a2.12 2.12 0 0 0 1.59 1.16l5.17.75a.53.53 0 0 1 .29.91l-3.73 3.64a2.12 2.12 0 0 0-.61 1.87l.88 5.14a.53.53 0 0 1-.77.56l-4.62-2.43a2.12 2.12 0 0 0-1.97 0l-4.62 2.43a.53.53 0 0 1-.77-.56l.88-5.14a2.12 2.12 0 0 0-.61-1.87L2.16 9.8a.53.53 0 0 1 .29-.91l5.17-.75a2.12 2.12 0 0 0 1.59-1.16z"/>',
+		'tag'     => '<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" stroke="none"/>',
+		'truck'   => '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+		'whatsapp' => '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/>',
 	);
 
-	$path = $icons[ $name ] ?? $icons['box'];
-	$size = (int) $size;
+	$name = is_string( $name ) ? sanitize_key( $name ) : 'box';
+	$path = isset( $icons[ $name ] ) ? $icons[ $name ] : $icons['box'];
+	$size = max( 10, min( 96, (int) $size ) );
 
-	return '<svg class="icon icon-' . esc_attr( $name ) . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">' . $path . '</svg>';
+	$svg = '<svg class="icon icon-' . esc_attr( $name ) . '" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $path . '</svg>';
+
+	$allowed = array(
+		'svg'    => array(
+			'class'           => true,
+			'width'           => true,
+			'height'          => true,
+			'viewBox'         => true,
+			'fill'            => true,
+			'stroke'          => true,
+			'stroke-width'    => true,
+			'stroke-linecap'  => true,
+			'stroke-linejoin' => true,
+			'aria-hidden'     => true,
+			'focusable'       => true,
+			'xmlns'           => true,
+		),
+		'path'   => array(
+			'd'      => true,
+			'fill'   => true,
+			'stroke' => true,
+		),
+		'circle' => array(
+			'cx'     => true,
+			'cy'     => true,
+			'r'      => true,
+			'fill'   => true,
+			'stroke' => true,
+		),
+		'rect'   => array(
+			'x'      => true,
+			'y'      => true,
+			'width'  => true,
+			'height' => true,
+			'rx'     => true,
+			'ry'     => true,
+			'fill'   => true,
+			'stroke' => true,
+		),
+		'line'   => array(
+			'x1' => true,
+			'y1' => true,
+			'x2' => true,
+			'y2' => true,
+		),
+		'polyline' => array(
+			'points' => true,
+		),
+	);
+
+	return wp_kses( $svg, $allowed );
 }
 
 /**
