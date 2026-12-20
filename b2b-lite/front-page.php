@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Front page.
  *
@@ -42,12 +42,18 @@ if ( ! empty( $b2b_featured_query->posts[0] ) ) {
 }
 ?>
 
-<section class="hero">
+<section class="hero hero-video">
+	<div class="hero-video-bg" aria-hidden="true">
+		<video class="hero-video-media" autoplay muted loop playsinline preload="metadata">
+			<source src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero.mp4' ); ?>" type="video/mp4">
+		</video>
+		<span class="hero-video-overlay"></span>
+	</div>
 	<div class="container hero-grid">
 		<div class="hero-copy">
 			<p class="eyebrow"><?php esc_html_e( 'Gifting & Manufacturing', 'b2b-lite' ); ?></p>
 			<h1><?php esc_html_e( 'Branded gifts your team', 'b2b-lite' ); ?> <em><?php esc_html_e( 'actually keeps.', 'b2b-lite' ); ?></em></h1>
-			<p class="hero-lead"><?php esc_html_e( 'Apparels, caps, pens, keychains, bottles, sports items, corporate gift sets and plastic-steel household products â€” customised with your logo and delivered pan-India.', 'b2b-lite' ); ?></p>
+			<p class="hero-lead"><?php esc_html_e( 'Apparels, caps, pens, keychains, bottles, sports items, corporate gift sets and plastic-steel household products — customised with your logo and delivered pan-India.', 'b2b-lite' ); ?></p>
 
 			<div class="hero-actions">
 				<a class="btn btn-primary" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>"><?php echo b2b_lite_icon( 'mail', 18 ); ?><?php esc_html_e( 'Get Bulk Quote', 'b2b-lite' ); ?></a>
@@ -62,12 +68,7 @@ if ( ! empty( $b2b_featured_query->posts[0] ) ) {
 			</ul>
 		</div>
 
-		<div class="hero-media">
-			<?php if ( $b2b_hero_image ) : ?>
-				<?php b2b_the_picture( $b2b_hero_image, 'b2b-large', array( 'sizes' => '(max-width: 1024px) 100vw, 520px', 'loading' => 'eager', 'fetchpriority' => 'high' ) ); ?>
-			<?php else : ?>
-				<div class="b2b-img-placeholder"><?php echo b2b_lite_icon( 'gift', 64 ); ?></div>
-			<?php endif; ?>
+		<div class="hero-media hero-media-video-note" aria-hidden="true">
 			<div class="hero-badge">
 				<?php echo b2b_lite_icon( 'star', 26 ); ?>
 				<span><strong><?php esc_html_e( 'MOQ from 25', 'b2b-lite' ); ?></strong> <?php esc_html_e( 'Sampling before bulk', 'b2b-lite' ); ?></span>
