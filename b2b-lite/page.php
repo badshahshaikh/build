@@ -10,21 +10,29 @@ get_template_part( 'template-parts/breadcrumbs' );
 
 while ( have_posts() ) :
 	the_post();
+	$slug      = get_post_field( 'post_name' );
+	$is_about  = 'about' === $slug;
+	$is_policy = in_array( $slug, array( 'domestic-and-international-couriers' ), true );
 	?>
 	<header class="page-hero">
 		<div class="container">
-			<p class="eyebrow"><?php esc_html_e( 'Company', 'b2b-lite' ); ?></p>
+			<p class="eyebrow"><?php echo esc_html( $is_about ? __( 'Company', 'b2b-lite' ) : __( 'Information', 'b2b-lite' ) ); ?></p>
 			<h1><?php the_title(); ?></h1>
+			<?php if ( has_excerpt() ) : ?>
+				<p class="page-hero-lead"><?php echo esc_html( get_the_excerpt() ); ?></p>
+			<?php endif; ?>
 		</div>
 	</header>
 
-	<article class="page-content container">
-		<div class="entry-content prose">
-			<?php the_content(); ?>
+	<article class="page-content section">
+		<div class="container">
+			<div class="entry-content prose">
+				<?php the_content(); ?>
+			</div>
 		</div>
 	</article>
 
-	<?php if ( 'about' === get_post_field( 'post_name' ) ) : ?>
+	<?php if ( $is_about || $is_policy ) : ?>
 		<section class="cta-band cta-band-compact">
 			<div class="container cta-inner">
 				<div>

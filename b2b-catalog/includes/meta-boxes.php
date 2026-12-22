@@ -14,6 +14,7 @@ function b2b_add_product_meta_boxes() {
 	add_meta_box( 'b2b-product-details', __( 'Product details', 'b2b-catalog' ), 'b2b_render_product_details_box', 'product', 'normal', 'high' );
 	add_meta_box( 'b2b-product-specs', __( 'Specifications (repeatable)', 'b2b-catalog' ), 'b2b_render_product_specs_box', 'product', 'normal', 'high' );
 	add_meta_box( 'b2b-product-gallery', __( 'Product gallery', 'b2b-catalog' ), 'b2b_render_product_gallery_box', 'product', 'side', 'default' );
+	add_meta_box( 'b2b-testimonial-details', __( 'Testimonial details', 'b2b-catalog' ), 'b2b_render_testimonial_details_box', 'testimonial', 'normal', 'high' );
 }
 add_action( 'add_meta_boxes', 'b2b_add_product_meta_boxes' );
 
@@ -230,3 +231,75 @@ function b2b_save_product_meta( $post_id ) {
 	}
 }
 add_action( 'save_post_product', 'b2b_save_product_meta' );
+
+
+/**
+ * Render testimonial meta box.
+ *
+ * @param WP_Post $post Post.
+ */
+function b2b_render_testimonial_details_box( $post ) {
+	wp_nonce_field( 'b2b_save_testimonial_meta', 'b2b_testimonial_meta_nonce' );
+	$company  = (string) get_post_meta( $post->ID, '_b2b_testimonial_company', true );
+	$role     = (string) get_post_meta( $post->ID, '_b2b_testimonial_role', true );
+	$rating   = (string) get_post_meta( $post->ID, '_b2b_testimonial_rating', true );
+	$featured = (string) get_post_meta( $post->ID, '_b2b_testimonial_featured', true );
+	?>
+	<div class="b2b-admin-grid">
+		<p>
+			<label for="b2b_testimonial_company"><strong><?php esc_html_e( 'Company / Organization', 'b2b-catalog' ); ?></strong></label>
+			<input type="text" class="widefat" id="b2b_testimonial_company" name="b2b_testimonial_company" value="<?php echo esc_attr( $company ); ?>" />
+		</p>
+		<p>
+			<label for="b2b_testimonial_role"><strong><?php esc_html_e( 'Role / Title (optional)', 'b2b-catalog' ); ?></strong></label>
+			<input type="text" class="widefat" id="b2b_testimonial_role" name="b2b_testimonial_role" value="<?php echo esc_attr( $role ); ?>" placeholder="<?php esc_attr_e( 'e.g. Procurement Manager', 'b2b-catalog' ); ?>" />
+		</p>
+		<p>
+			<label for="b2b_testimonial_rating"><strong><?php esc_html_e( 'Rating (1-5, optional)', 'b2b-catalog' ); ?></strong></label>
+			<input type="number" min="1" max="5" class="small-text" id="b2b_testimonial_rating" name="b2b_testimonial_rating" value="<?php echo esc_attr( $rating ); ?>" />
+		</p>
+		<p>
+			<label>
+				<input type="checkbox" name="b2b_testimonial_featured" value="1" <?php checked( $featured, '1' ); ?> />
+				<strong><?php esc_html_e( 'Feature on homepage', 'b2b-catalog' ); ?></strong>
+			</label>
+		</p>
+		<p class="description"><?php esc_html_e( 'Use the title for the person name, the main editor for the testimonial quote, and the featured image for a client photo or logo.', 'b2b-catalog' ); ?></p>
+	</div>
+	<?php
+}
+
+/**
+ * Save testimonial meta.
+ *
+ * @param int $post_id Post ID.
+ */
+function b2b_save_testimonial_meta( $post_id ) {
+	if ( ! isset( $_POST['b2b_testimonial_meta_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['b2b_testimonial_meta_nonce'] ) ), 'b2b_save_testimonial_meta' ) ) {
+		return;
+	}
+	if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+		return;
+	}
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return;
+	}
+	if ( 'testimonial' !== get_post_type( $post_id ) ) {
+		return;
+	}
+
+	$company  = isset( $_POST['b2b_testimonial_company'] ) ? sanitize_text_field( wp_unslash( $_POST['b2b_testimonial_company'] ) ) : '';
+	$role     = isset( $_POST['b2b_testimonial_role'] ) ? sanitize_text_field( wp_unslash( $_POST['b2b_testimonial_role'] ) ) : '';
+	$rating   = isset( $_POST['b2b_testimonial_rating'] ) ? absint( $_POST['b2b_testimonial_rating'] ) : 0;
+	$featured = isset( $_POST['b2b_testimonial_featured'] ) ? '1' : '0';
+
+	if ( $rating < 1 || $rating > 5 ) {
+		$rating = 0;
+	}
+
+	update_post_meta( $post_id, '_b2b_testimonial_company', $company );
+	update_post_meta( $post_id, '_b2b_testimonial_role', $role );
+	update_post_meta( $post_id, '_b2b_testimonial_rating', $rating ? (string) $rating : '' );
+	update_post_meta( $post_id, '_b2b_testimonial_featured', $featured );
+}
+add_action( 'save_post_testimonial', 'b2b_save_testimonial_meta' );

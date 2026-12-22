@@ -14,7 +14,7 @@ get_template_part( 'template-parts/breadcrumbs' );
 	</div>
 </header>
 
-<div class="container page-content">
+<div class="container page-content section">
 	<?php if ( have_posts() ) : ?>
 		<div class="product-grid">
 			<?php

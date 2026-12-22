@@ -139,6 +139,44 @@ function b2b_register_content_types() {
 			'supports'            => array( 'title' ),
 		)
 	);
+
+	register_post_type(
+		'testimonial',
+		array(
+			'labels'             => array(
+				'name'               => __( 'Testimonials', 'b2b-catalog' ),
+				'singular_name'      => __( 'Testimonial', 'b2b-catalog' ),
+				'menu_name'          => __( 'Testimonials', 'b2b-catalog' ),
+				'add_new'            => __( 'Add Testimonial', 'b2b-catalog' ),
+				'add_new_item'       => __( 'Add New Testimonial', 'b2b-catalog' ),
+				'edit_item'          => __( 'Edit Testimonial', 'b2b-catalog' ),
+				'new_item'           => __( 'New Testimonial', 'b2b-catalog' ),
+				'view_item'          => __( 'View Testimonial', 'b2b-catalog' ),
+				'search_items'       => __( 'Search Testimonials', 'b2b-catalog' ),
+				'not_found'          => __( 'No testimonials found.', 'b2b-catalog' ),
+				'not_found_in_trash' => __( 'No testimonials found in Trash.', 'b2b-catalog' ),
+				'all_items'          => __( 'All Testimonials', 'b2b-catalog' ),
+				'featured_image'     => __( 'Client photo / logo', 'b2b-catalog' ),
+				'set_featured_image' => __( 'Set client photo / logo', 'b2b-catalog' ),
+			),
+			'description'        => __( 'Client testimonials shown on the website.', 'b2b-catalog' ),
+			'public'             => false,
+			'publicly_queryable' => false,
+			'exclude_from_search'=> true,
+			'show_ui'            => true,
+			'show_in_menu'       => true,
+			'show_in_rest'       => true,
+			'menu_position'      => 22,
+			'menu_icon'          => 'dashicons-format-quote',
+			'capability_type'    => 'post',
+			'map_meta_cap'       => true,
+			'hierarchical'       => false,
+			'has_archive'        => false,
+			'rewrite'            => false,
+			'query_var'          => false,
+			'supports'           => array( 'title', 'editor', 'excerpt', 'thumbnail', 'page-attributes' ),
+		)
+	);
 }
 add_action( 'init', 'b2b_register_content_types', 5 );
 

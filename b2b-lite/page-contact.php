@@ -23,9 +23,9 @@ while ( have_posts() ) :
 		</div>
 	</header>
 
-	<div class="container contact-layout">
+	<div class="container contact-layout section">
 		<div class="contact-info">
-			<div class="entry-content contact-intro">
+			<div class="entry-content contact-intro prose">
 				<?php the_content(); ?>
 			</div>
 

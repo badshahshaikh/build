@@ -31,6 +31,7 @@ function b2b_lite_setup() {
 			'flex-width'  => true,
 		)
 	);
+	add_theme_support( 'customize-selective-refresh-widgets' );
 
 	register_nav_menus(
 		array(
@@ -52,6 +53,26 @@ function b2b_lite_content_width() {
 	$GLOBALS['content_width'] = 1200;
 }
 add_action( 'after_setup_theme', 'b2b_lite_content_width', 0 );
+
+/**
+ * Favicon / site icon from theme assets (overridable by WP Site Icon setting).
+ */
+function b2b_lite_output_favicons() {
+	// If a site icon is configured in WP admin, let WordPress handle it.
+	if ( function_exists( 'has_site_icon' ) && has_site_icon() ) {
+		return;
+	}
+	$base = get_template_directory_uri() . '/assets/favicon';
+	echo '<link rel="icon" type="image/x-icon" href="' . esc_url( $base . '/favicon.ico' ) . '" />' . "\n";
+	echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $base . '/favicon-32x32.png' ) . '" />' . "\n";
+	echo '<link rel="icon" type="image/png" sizes="16x16" href="' . esc_url( $base . '/favicon-16x16.png' ) . '" />' . "\n";
+	echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url( $base . '/apple-touch-icon.png' ) . '" />' . "\n";
+	echo '<link rel="manifest" href="' . esc_url( $base . '/site.webmanifest' ) . '" />' . "\n";
+	echo '<meta name="theme-color" content="#ffffff" />' . "\n";
+}
+add_action( 'wp_head', 'b2b_lite_output_favicons', 0 );
+add_action( 'login_head', 'b2b_lite_output_favicons', 0 );
+add_action( 'admin_head', 'b2b_lite_output_favicons', 0 );
 
 /**
  * Icon helper with a safe fallback.
@@ -117,23 +138,51 @@ function b2b_lite_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'b2b_lite_assets' );
 /**
- * Seed required WordPress pages once on theme activation.
+ * Default page content used by the seeder. Kept in one place so it can be
+ * reused by the seeder and by template fallbacks.
+ *
+ * @param string $slug Page slug.
+ * @return array|null
  */
-function b2b_lite_seed_pages() {
+function b2b_lite_default_page( $slug ) {
 	$pages = array(
 		'about' => array(
 			'title'   => __( 'About Us', 'b2b-lite' ),
 			'slug'    => 'about',
-			'content' => "Experience. Expertise. Excellence.\n\nEstablished in 2022, Zoriko is a gifting and manufacturing company specialising in corporate gifting, customised merchandise, promotional products and sports items.\n\nFounded by Haineel Deepak Shah, an MBA and Bachelor of Management Studies graduate with 10+ years of hands-on manufacturing experience, Zoriko combines deep industry knowledge, manufacturing expertise and a commitment to excellence.\n\nWith our corporate office in Kandivali West and our own manufacturing facilities in Mira Road and Kolbad, Thane, we have the infrastructure and capabilities to undertake in-house production of most products across our portfolio. This gives us greater control over quality, consistency, customisation and timely execution.\n\nComplementing our manufacturing capabilities is a trusted network of vendors across diverse product categories, supported by an efficient warehousing, storage and logistics team. This integrated approach enables us to manage orders seamlessly, optimise execution and consistently deliver within committed timelines. We take pride in maintaining an impressive 98–99% order execution success ratio.\n\nOur extensive experience in handling high-volume manufacturing orders for leading multinational corporations (MNCs), coupled with our strong understanding of the sports industry, enables us to cater to diverse business requirements with confidence and precision.\n\nAt Zoriko, we believe in delivering more than just products — we deliver quality, reliability and value through every order.\n\nZoriko – Your Trusted Partner in Gifting & Manufacturing.",
+			'content' => "Experience. Expertise. Excellence.\n\nEstablished in 2022, Zoriko is a gifting and manufacturing company specialising in corporate gifting, customised merchandise, promotional products and sports items.\n\nFounded by Haineel Deepak Shah, an MBA and Bachelor of Management Studies graduate with 10+ years of hands-on manufacturing experience, Zoriko combines deep industry knowledge, manufacturing expertise and a commitment to excellence.\n\nWith our corporate office in Kandivali West and our own manufacturing facilities in Mira Road and Kolbad, Thane, we have the infrastructure and capabilities to undertake in-house production of most products across our portfolio. This gives us greater control over quality, consistency, customisation and timely execution.\n\nComplementing our manufacturing capabilities is a trusted network of vendors across diverse product categories, supported by an efficient warehousing, storage and logistics team. This integrated approach enables us to manage orders seamlessly, optimise execution and consistently deliver within committed timelines. We take pride in maintaining an impressive 98-99% order execution success ratio.\n\nOur extensive experience in handling high-volume manufacturing orders for leading multinational corporations (MNCs), coupled with our strong understanding of the sports industry, enables us to cater to diverse business requirements with confidence and precision.\n\nAt Zoriko, we believe in delivering more than just products - we deliver quality, reliability and value through every order.\n\nZoriko - Your Trusted Partner in Gifting & Manufacturing.",
 		),
 		'couriers' => array(
 			'title'   => __( 'Domestic and International Couriers', 'b2b-lite' ),
 			'slug'    => 'domestic-and-international-couriers',
 			'content' => "Domestic and International Couriers\n\nZoriko supports businesses that need reliable movement of gifting and promotional merchandise across India and overseas. Our warehousing, packing and logistics team coordinates with trusted domestic and international courier partners to move samples, approved production and repeat orders.\n\nDomestic couriers: pan-India dispatch through established carrier networks, with packing suited to apparel, bottles and gift sets. We coordinate delivery timelines with your team and share dispatch details once an order is ready.\n\nInternational couriers: for overseas corporate gifting and promotional requirements, we coordinate export documentation, packing and courier handover through experienced partners. Timelines and charges depend on destination, weight, volume and customs requirements.\n\nIf you already have a preferred courier account, share the details with our team and we will coordinate the handover accordingly.\n\nFor current courier options, indicative timelines and a quotation for your shipment, contact our sales team with the delivery city/country, approximate quantity and required delivery date.",
 		),
+		'clients-testimonials' => array(
+			'title'   => __( 'Clients & Testimonials', 'b2b-lite' ),
+			'slug'    => 'clients-testimonials',
+			'content' => '',
+		),
+		'blogs-vlogs' => array(
+			'title'   => __( 'Blogs & Vlogs', 'b2b-lite' ),
+			'slug'    => 'blogs-vlogs',
+			'content' => '',
+		),
 	);
 
-	foreach ( $pages as $page ) {
+	return $pages[ $slug ] ?? null;
+}
+
+/**
+ * Seed required WordPress pages once on theme activation.
+ */
+function b2b_lite_seed_pages() {
+	$slugs = array( 'about', 'couriers', 'clients-testimonials', 'blogs-vlogs' );
+
+	foreach ( $slugs as $slug ) {
+		$page = b2b_lite_default_page( $slug );
+		if ( ! $page ) {
+			continue;
+		}
+
 		$existing = get_page_by_path( $page['slug'], OBJECT, 'page' );
 		$data     = array(
 			'post_title'   => $page['title'],
@@ -144,6 +193,10 @@ function b2b_lite_seed_pages() {
 		);
 
 		if ( $existing instanceof WP_Post ) {
+			// Do not overwrite real content editors may have added.
+			if ( '' === trim( (string) $page['content'] ) ) {
+				continue;
+			}
 			if ( trim( $existing->post_content ) === trim( $page['content'] ) && $existing->post_title === $page['title'] ) {
 				continue;
 			}
@@ -155,8 +208,123 @@ function b2b_lite_seed_pages() {
 
 		wp_insert_post( $data );
 	}
+
+	b2b_lite_ensure_nav_menu();
 }
 add_action( 'after_switch_theme', 'b2b_lite_seed_pages' );
+
+/**
+ * Fallback menu when no menu is assigned.
+ * Keeps the site navigable (and avoids a cluttered "all pages" dump).
+ *
+ * @return void
+ */
+function b2b_lite_primary_menu_fallback() {
+	$items = array(
+		array( 'label' => __( 'Home', 'b2b-lite' ), 'url' => home_url( '/' ) ),
+		array( 'label' => __( 'Products', 'b2b-lite' ), 'url' => get_post_type_archive_link( 'product' ) ),
+		array( 'label' => __( 'About', 'b2b-lite' ), 'url' => home_url( '/about/' ) ),
+		array( 'label' => __( 'Clients & Testimonials', 'b2b-lite' ), 'url' => home_url( '/clients-testimonials/' ) ),
+		array( 'label' => __( 'Blogs & Vlogs', 'b2b-lite' ), 'url' => home_url( '/blogs-vlogs/' ) ),
+		array( 'label' => __( 'Contact', 'b2b-lite' ), 'url' => home_url( '/contact/' ) ),
+	);
+	echo '<ul class="menu">';
+	foreach ( $items as $item ) {
+		if ( empty( $item['url'] ) ) {
+			continue;
+		}
+		echo '<li class="menu-item"><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['label'] ) . '</a></li>';
+	}
+	echo '</ul>';
+}
+
+/**
+ * Ensure a primary menu exists and contains key pages (non-destructive).
+ * Runs on theme activation and can be called manually.
+ */
+function b2b_lite_ensure_nav_menu() {
+	$locations = get_nav_menu_locations();
+	$menu_id   = isset( $locations['primary'] ) ? (int) $locations['primary'] : 0;
+	$menu_obj  = $menu_id ? wp_get_nav_menu_object( $menu_id ) : false;
+
+	if ( ! $menu_obj ) {
+		$existing = wp_get_nav_menu_object( 'Primary' );
+		$menu_id  = $existing ? (int) $existing->term_id : wp_create_nav_menu( 'Primary' );
+	}
+
+	if ( is_wp_error( $menu_id ) || ! $menu_id ) {
+		return;
+	}
+
+	$items = wp_get_nav_menu_items( $menu_id );
+	if ( is_array( $items ) && count( $items ) >= 3 ) {
+		// Menu already curated; just make sure it's assigned.
+		$locations['primary'] = $menu_id;
+		set_theme_mod( 'nav_menu_locations', $locations );
+		return;
+	}
+
+	$desired = array(
+		'home'                 => array( 'title' => __( 'Home', 'b2b-lite' ), 'url' => home_url( '/' ) ),
+		'products'             => array( 'title' => __( 'Products', 'b2b-lite' ), 'url' => get_post_type_archive_link( 'product' ) ),
+		'about'                => array( 'title' => __( 'About', 'b2b-lite' ), 'slug' => 'about' ),
+		'clients-testimonials' => array( 'title' => __( 'Clients & Testimonials', 'b2b-lite' ), 'slug' => 'clients-testimonials' ),
+		'blogs-vlogs'          => array( 'title' => __( 'Blogs & Vlogs', 'b2b-lite' ), 'slug' => 'blogs-vlogs' ),
+		'contact'              => array( 'title' => __( 'Contact', 'b2b-lite' ), 'slug' => 'contact' ),
+	);
+
+	$existing_urls = array();
+	if ( is_array( $items ) ) {
+		foreach ( $items as $it ) {
+			$existing_urls[] = untrailingslashit( (string) $it->url );
+		}
+	}
+
+	$position = is_array( $items ) ? count( $items ) + 1 : 1;
+	foreach ( $desired as $entry ) {
+		$url     = '';
+		$object  = 'custom';
+		$type    = 'custom';
+		$object_id = 0;
+
+		if ( ! empty( $entry['slug'] ) ) {
+			$p = get_page_by_path( $entry['slug'], OBJECT, 'page' );
+			if ( ! $p ) {
+				continue;
+			}
+			$url       = get_permalink( $p );
+			$object    = 'page';
+			$type      = 'post_type';
+			$object_id = (int) $p->ID;
+		} else {
+			$url = (string) ( $entry['url'] ?? '' );
+		}
+
+		if ( ! $url ) {
+			continue;
+		}
+		if ( in_array( untrailingslashit( $url ), $existing_urls, true ) ) {
+			continue;
+		}
+
+		wp_update_nav_menu_item(
+			$menu_id,
+			0,
+			array(
+				'menu-item-title'     => $entry['title'],
+				'menu-item-url'       => $url,
+				'menu-item-status'    => 'publish',
+				'menu-item-type'      => $type,
+				'menu-item-object'    => $object,
+				'menu-item-object-id' => $object_id,
+				'menu-item-position'  => $position++,
+			)
+		);
+	}
+
+	$locations['primary'] = (int) $menu_id;
+	set_theme_mod( 'nav_menu_locations', $locations );
+}
 
 /**
  * Preconnect to the font hosts so webfonts arrive faster.
@@ -204,19 +372,19 @@ function b2b_lite_critical_css() {
 		'.btn-whatsapp{background:var(--green);color:#fff}.btn-whatsapp:hover{background:#178f47;color:#fff}.btn-sm{min-height:40px;padding:9px 15px;font-size:.9rem}' .
 		'.eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;font-size:.74rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}.eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:currentColor}' .
 		'.site-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}' .
-		'.header-inner{display:flex;align-items:center;gap:20px;min-height:72px}' .
-		'.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;color:var(--ink)}' .
-		'.brand-logo,.brand img{width:auto;height:40px;max-width:210px;object-fit:contain}' .
+		'.header-inner{display:flex;align-items:center;gap:14px;min-height:72px}' .
+		'.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;color:var(--ink);min-width:0}' .
+		'.brand-logo,.brand img{width:auto;height:46px;max-width:200px;object-fit:contain}' .
 		'.brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--red);color:#fff}' .
 		'.brand-text{display:flex;flex-direction:column;line-height:1.1}.brand-name{font-family:var(--font-head);font-size:1.18rem;font-weight:800;letter-spacing:-.025em}' .
 		'.brand-tag{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}' .
-		'.site-nav{margin-left:auto}.site-nav ul{display:flex;align-items:center;gap:2px;margin:0;padding:0;list-style:none}' .
-		'.site-nav a{display:block;padding:9px 12px;border-radius:8px;font-size:.93rem;font-weight:600;color:var(--ink)}' .
+		'.site-nav{margin-left:10px;flex:1 1 320px;min-width:0}.site-nav ul{display:flex;align-items:center;gap:2px;margin:0;padding:0;list-style:none;flex-wrap:wrap;justify-content:flex-end}' .
+		'.site-nav a{display:block;padding:8px 10px;border-radius:8px;font-size:.88rem;font-weight:600;color:var(--ink);white-space:nowrap}' .
 		'.site-nav a:hover,.site-nav .current-menu-item>a{background:var(--red-soft);color:var(--red-dark)}' .
-		'.header-search{flex:0 1 230px}.header-search .search-form,.nav-search .search-form{position:relative;display:flex;align-items:center}' .
+		'.header-search{flex:0 0 180px}.header-search .search-form,.nav-search .search-form{position:relative;display:flex;align-items:center}' .
 		'.search-field{width:100%;min-width:0;padding:9px 40px 9px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font:inherit;font-size:.88rem;color:var(--ink);outline:none}' .
 		'.search-submit{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}' .
-		'.header-actions{display:flex;align-items:center;gap:12px;flex:0 0 auto}.header-phone{display:inline-flex;align-items:center;gap:7px;font-size:.88rem;font-weight:700;color:var(--ink);white-space:nowrap}.header-phone .icon{color:var(--red)}' .
+		'.header-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto;margin-left:8px}.header-phone{display:inline-flex;align-items:center;gap:7px;font-size:.88rem;font-weight:700;color:var(--ink);white-space:nowrap}.header-phone .icon{color:var(--red)}' .
 		'.nav-toggle{display:none;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}.nav-search{display:none}' .
 		'.hero{position:relative;overflow:hidden;padding:72px 0 80px;background:linear-gradient(180deg,#fff 0%,#fff7f5 100%)}.hero::before{content:"";position:absolute;top:-220px;right:-160px;width:560px;height:560px;border-radius:50%;background:radial-gradient(closest-side,rgba(240,69,69,.14),transparent 70%);pointer-events:none}.hero::after{content:"";position:absolute;bottom:-260px;left:-180px;width:520px;height:520px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,122,82,.10),transparent 70%);pointer-events:none}' .
 		'.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}' .
@@ -229,7 +397,7 @@ function b2b_lite_critical_css() {
 		'.contact-tab{position:fixed;right:0;top:50%;z-index:95;transform:translateY(-50%);padding:16px 8px;border:0;border-radius:10px 0 0 10px;background:var(--red);color:#fff;font:inherit;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;writing-mode:vertical-rl;cursor:pointer}' .
 		'.mobile-bottom-bar{display:none}' .
 		'@media (max-width:1024px){.hero-grid{grid-template-columns:1fr;gap:36px}.hero-media{max-width:560px}}' .
-		'@media (max-width:900px){.header-search,.header-phone{display:none}.nav-toggle{display:inline-flex}.site-nav{display:none;position:absolute;top:100%;left:0;right:0;margin:0;padding:14px 20px 20px;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 24px 40px rgba(23,24,28,.12)}.site-nav.is-open{display:block}.site-nav ul{flex-direction:column;align-items:stretch;gap:2px}.site-nav a{padding:11px 12px;font-size:1rem}.nav-search{display:block;margin-top:14px}}' .
+		'@media (max-width:1180px){.header-search,.header-phone{display:none}.nav-toggle{display:inline-flex}.site-nav{display:none;position:absolute;top:100%;left:0;right:0;margin:0;padding:14px 20px 20px;background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 24px 40px rgba(23,24,28,.12);max-height:calc(100vh - 72px);overflow-y:auto}.site-nav.is-open{display:block}.site-nav ul{flex-direction:column;align-items:stretch;gap:2px}.site-nav a{padding:11px 12px;font-size:1rem;white-space:normal}.nav-search{display:block;margin-top:14px}}' .
 		'@media (max-width:820px){.whatsapp-float{display:grid;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));box-shadow:0 10px 24px rgba(31,168,85,.4)}.contact-tab{padding:14px 7px;font-size:.68rem}.mobile-bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:96;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(23,24,28,.07)}.bar-action{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:0;border-radius:10px;background:none;font:inherit;font-size:.72rem;font-weight:700;color:var(--ink);cursor:pointer}.bar-action .icon{color:var(--red)}.bar-action-primary{background:var(--red-soft);color:var(--red-dark)}html body{padding-bottom:70px}}' .
 		'@media (max-width:640px){.hero{padding:56px 0 60px}.hero-actions .btn{flex:1 1 auto}.hero-points{font-size:.78rem}}';
 }

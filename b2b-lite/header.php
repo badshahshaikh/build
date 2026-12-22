@@ -64,7 +64,7 @@ $b2b_logo    = $b2b_logo_id ? wp_get_attachment_image_src( $b2b_logo_id, 'medium
 					'theme_location' => 'primary',
 					'container'      => false,
 					'menu_class'     => 'menu',
-					'fallback_cb'    => false,
+					'fallback_cb'    => 'b2b_lite_primary_menu_fallback',
 					'depth'          => 1,
 				)
 			);
