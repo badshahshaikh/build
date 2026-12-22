@@ -61,11 +61,14 @@ $b2b_logo    = $b2b_logo_id ? wp_get_attachment_image_src( $b2b_logo_id, 'medium
 			<?php
 			wp_nav_menu(
 				array(
-					'theme_location' => 'primary',
-					'container'      => false,
-					'menu_class'     => 'menu',
-					'fallback_cb'    => 'b2b_lite_primary_menu_fallback',
-					'depth'          => 1,
+					'theme_location'  => 'primary',
+					'container'       => false,
+					'menu_class'      => 'menu',
+					'menu_id'         => 'primary-menu',
+					'fallback_cb'     => 'b2b_lite_primary_menu_fallback',
+					'depth'           => 2,
+					'walker'          => new B2B_Lite_Nav_Walker(),
+					'b2b_more_limit'  => (int) apply_filters( 'b2b_lite_nav_visible_items', 6 ),
 				)
 			);
 			?>

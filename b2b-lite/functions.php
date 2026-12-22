@@ -214,12 +214,183 @@ function b2b_lite_seed_pages() {
 add_action( 'after_switch_theme', 'b2b_lite_seed_pages' );
 
 /**
+ * Number of primary nav items to show before "More".
+ *
+ * @return int
+ */
+function b2b_lite_nav_visible_items() {
+	return max( 1, (int) apply_filters( 'b2b_lite_nav_visible_items', 6 ) );
+}
+
+/**
+ * Render the "More" dropdown wrapper.
+ *
+ * @param string $items_html Inner <li> items.
+ * @param bool   $active     Whether current page is inside the More panel.
+ * @param int    $instance   Instance index.
+ * @return string
+ */
+function b2b_lite_nav_more_wrap( $items_html, $active, $instance ) {
+	$id = 'nav-more-panel-' . (int) $instance;
+	$btn_class = 'menu-link nav-more-toggle' . ( $active ? ' is-current' : '' );
+	return '<li class="menu-item menu-item-has-children nav-more" data-nav-more>'
+		. '<button type="button" class="' . esc_attr( $btn_class ) . '" aria-haspopup="true" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '" data-nav-more-toggle>'
+		. '<span class="nav-more-label">' . esc_html__( 'More', 'b2b-lite' ) . '</span>'
+		. '<svg class="nav-more-caret" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+		. '</button>'
+		. '<ul class="sub-menu nav-more-panel" id="' . esc_attr( $id ) . '" data-nav-more-panel>'
+		. $items_html
+		. '</ul></li>';
+}
+
+/**
+ * Walker that splits primary nav items into visible + "More" dropdown.
+ */
+class B2B_Lite_Nav_Walker extends Walker_Nav_Menu {
+	/**
+	 * Build the flat list, then split top-level items into visible/more.
+	 *
+	 * @param array $elements  Menu elements.
+	 * @param int   $max_depth Max depth.
+	 * @param mixed ...$args   Walker args.
+	 * @return string
+	 */
+	public function walk( $elements, $max_depth, ...$args ) {
+		$args_obj = isset( $args[0] ) ? $args[0] : (object) array();
+		$limit    = isset( $args_obj->b2b_more_limit ) ? max( 1, (int) $args_obj->b2b_more_limit ) : b2b_lite_nav_visible_items();
+		// Force depth 2 max for this nav.
+		if ( (int) $max_depth < 2 ) {
+			$max_depth = 2;
+		}
+
+		$top = array();
+		$children = array();
+		foreach ( $elements as $el ) {
+			$parent = (int) $el->menu_item_parent;
+			if ( 0 === $parent ) {
+				$top[] = $el;
+			} else {
+				if ( ! isset( $children[ $parent ] ) ) {
+					$children[ $parent ] = array();
+				}
+				$children[ $parent ][] = $el;
+			}
+		}
+
+		// If few items, render normally.
+		if ( count( $top ) <= $limit ) {
+			return parent::walk( $elements, $max_depth, ...$args );
+		}
+
+		$visible = array_slice( $top, 0, $limit );
+		$more    = array_slice( $top, $limit );
+		static $instance = 0;
+		$instance++;
+
+		$out = '';
+		foreach ( $visible as $item ) {
+			$out .= $this->render_item( $item, 1, $children, $args_obj, $max_depth );
+		}
+
+		$more_html = '';
+		$more_active = false;
+		foreach ( $more as $item ) {
+			if ( $this->is_current_branch( $item, $children ) ) {
+				$more_active = true;
+			}
+			$more_html .= $this->render_item( $item, 1, $children, $args_obj, $max_depth, true );
+		}
+		$out .= b2b_lite_nav_more_wrap( $more_html, $more_active, $instance );
+
+		return $out;
+	}
+
+	/**
+	 * Render a single item (and its children) as HTML.
+	 *
+	 * @param object $item     Menu item.
+	 * @param int    $depth    Depth (1-based).
+	 * @param array  $children Children map.
+	 * @param object $args     Args.
+	 * @param int    $max_depth Max depth.
+	 * @param bool   $in_more  Whether inside More panel.
+	 * @return string
+	 */
+	private function render_item( $item, $depth, $children, $args, $max_depth, $in_more = false ) {
+		$has_children = isset( $children[ $item->ID ] ) && ! empty( $children[ $item->ID ] ) && $depth < $max_depth;
+		$classes = empty( $item->classes ) ? array() : (array) $item->classes;
+		if ( $has_children ) {
+			$classes[] = 'menu-item-has-children';
+		}
+		if ( $in_more && $depth === 1 ) {
+			$classes[] = 'nav-more-item';
+		}
+		$classes = array_filter( array_unique( $classes ) );
+		$class_str = implode( ' ', array_map( 'sanitize_html_class', $classes ) );
+
+		$is_current = in_array( 'current-menu-item', $classes, true ) || in_array( 'current-menu-ancestor', $classes, true ) || in_array( 'current_page_item', $classes, true );
+
+		$atts  = '';
+		$atts .= ! empty( $item->url ) ? ' href="' . esc_url( $item->url ) . '"' : ' href="#"';
+		$atts .= ! empty( $item->target ) ? ' target="' . esc_attr( $item->target ) . '"' : '';
+		$atts .= ! empty( $item->xfn ) ? ' rel="' . esc_attr( $item->xfn ) . '"' : '';
+		$atts .= ' class="menu-link"';
+		if ( $is_current && in_array( 'current-menu-item', $classes, true ) ) {
+			$atts .= ' aria-current="page"';
+		}
+
+		$title = apply_filters( 'the_title', $item->title, $item->ID );
+		$title = apply_filters( 'nav_menu_item_title', $title, $item, $args, $depth );
+
+		$out  = '<li class="' . esc_attr( $class_str ) . '">';
+		$out .= '<a' . $atts . '>' . esc_html( $title ) . '</a>';
+
+		if ( $has_children ) {
+			$sub_class = 'sub-menu';
+			if ( $in_more && $depth === 1 ) {
+				$sub_class .= ' nav-more-sub';
+			}
+			$out .= '<ul class="' . esc_attr( $sub_class ) . '">';
+			foreach ( $children[ $item->ID ] as $child ) {
+				$out .= $this->render_item( $child, $depth + 1, $children, $args, $max_depth, $in_more );
+			}
+			$out .= '</ul>';
+		}
+		$out .= '</li>';
+		return $out;
+	}
+
+	/**
+	 * Whether item or any descendant is current.
+	 *
+	 * @param object $item     Item.
+	 * @param array  $children Children map.
+	 * @return bool
+	 */
+	private function is_current_branch( $item, $children ) {
+		$classes = empty( $item->classes ) ? array() : (array) $item->classes;
+		if ( in_array( 'current-menu-item', $classes, true ) || in_array( 'current-menu-ancestor', $classes, true ) || in_array( 'current_page_item', $classes, true ) || in_array( 'current_page_ancestor', $classes, true ) ) {
+			return true;
+		}
+		if ( ! empty( $children[ $item->ID ] ) ) {
+			foreach ( $children[ $item->ID ] as $child ) {
+				if ( $this->is_current_branch( $child, $children ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+}
+
+/**
  * Fallback menu when no menu is assigned.
  * Keeps the site navigable (and avoids a cluttered "all pages" dump).
  *
+ * @param array $args Menu args.
  * @return void
  */
-function b2b_lite_primary_menu_fallback() {
+function b2b_lite_primary_menu_fallback( $args = array() ) {
 	$items = array(
 		array( 'label' => __( 'Home', 'b2b-lite' ), 'url' => home_url( '/' ) ),
 		array( 'label' => __( 'Products', 'b2b-lite' ), 'url' => get_post_type_archive_link( 'product' ) ),
@@ -228,12 +399,38 @@ function b2b_lite_primary_menu_fallback() {
 		array( 'label' => __( 'Blogs & Vlogs', 'b2b-lite' ), 'url' => home_url( '/blogs-vlogs/' ) ),
 		array( 'label' => __( 'Contact', 'b2b-lite' ), 'url' => home_url( '/contact/' ) ),
 	);
-	echo '<ul class="menu">';
-	foreach ( $items as $item ) {
+	$limit = b2b_lite_nav_visible_items();
+	$menu_class = isset( $args['menu_class'] ) ? $args['menu_class'] : 'menu';
+	$menu_id = isset( $args['menu_id'] ) ? $args['menu_id'] : 'primary-menu';
+	$current = untrailingslashit( home_url( add_query_arg( array(), $GLOBALS['wp']->request ?? '' ) ) );
+
+	echo '<ul id="' . esc_attr( $menu_id ) . '" class="' . esc_attr( $menu_class ) . '">';
+	$visible = array_slice( $items, 0, $limit );
+	$more    = array_slice( $items, $limit );
+	$render = function ( $item ) use ( $current ) {
 		if ( empty( $item['url'] ) ) {
-			continue;
+			return '';
 		}
-		echo '<li class="menu-item"><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['label'] ) . '</a></li>';
+		$url = untrailingslashit( $item['url'] );
+		$is_current = ( $url === $current ) || ( trailingslashit( $item['url'] ) === trailingslashit( home_url( '/' ) ) && is_front_page() );
+		$cls = 'menu-item' . ( $is_current ? ' current-menu-item' : '' );
+		$aria = $is_current ? ' aria-current="page"' : '';
+		return '<li class="' . esc_attr( $cls ) . '"><a class="menu-link" href="' . esc_url( $item['url'] ) . '"' . $aria . '>' . esc_html( $item['label'] ) . '</a></li>';
+	};
+	foreach ( $visible as $item ) {
+		echo $render( $item ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+	if ( ! empty( $more ) ) {
+		$more_html = '';
+		$more_active = false;
+		foreach ( $more as $item ) {
+			$html = $render( $item );
+			if ( strpos( $html, 'current-menu-item' ) !== false ) {
+				$more_active = true;
+			}
+			$more_html .= $html;
+		}
+		echo b2b_lite_nav_more_wrap( $more_html, $more_active, 1 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	echo '</ul>';
 }
@@ -378,9 +575,10 @@ function b2b_lite_critical_css() {
 		'.brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--red);color:#fff}' .
 		'.brand-text{display:flex;flex-direction:column;line-height:1.1}.brand-name{font-family:var(--font-head);font-size:1.18rem;font-weight:800;letter-spacing:-.025em}' .
 		'.brand-tag{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}' .
-		'.site-nav{margin-left:10px;flex:1 1 320px;min-width:0}.site-nav ul{display:flex;align-items:center;gap:2px;margin:0;padding:0;list-style:none;flex-wrap:wrap;justify-content:flex-end}' .
-		'.site-nav a{display:block;padding:8px 10px;border-radius:8px;font-size:.88rem;font-weight:600;color:var(--ink);white-space:nowrap}' .
-		'.site-nav a:hover,.site-nav .current-menu-item>a{background:var(--red-soft);color:var(--red-dark)}' .
+		'.site-nav{margin-left:10px;flex:1 1 320px;min-width:0;overflow:visible}.site-nav ul{display:flex;align-items:center;gap:2px;margin:0;padding:0;list-style:none;flex-wrap:nowrap;justify-content:flex-end}' .
+		'.site-nav a,.nav-more-toggle{display:inline-flex;align-items:center;padding:8px 10px;border-radius:8px;font-size:.88rem;font-weight:600;color:var(--ink);white-space:nowrap}' .
+		'.site-nav a:hover,.site-nav .current-menu-item>a,.nav-more-toggle:hover,.nav-more.is-open .nav-more-toggle,.nav-more-toggle.is-current{background:var(--red-soft);color:var(--red-dark)}' .
+		'.nav-more{position:relative}.nav-more-panel{display:none;position:absolute;top:calc(100% + 10px);right:0;min-width:200px;padding:6px;list-style:none;background:#fff;border:1px solid #e6e6e8;border-radius:10px;box-shadow:0 10px 28px rgba(23,24,28,.1);z-index:120}.nav-more.is-open .nav-more-panel{display:block}.nav-more-panel .menu-link{display:flex;min-height:44px;align-items:center;padding:10px 12px;white-space:normal}' .
 		'.header-search{flex:0 0 180px}.header-search .search-form,.nav-search .search-form{position:relative;display:flex;align-items:center}' .
 		'.search-field{width:100%;min-width:0;padding:9px 40px 9px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);font:inherit;font-size:.88rem;color:var(--ink);outline:none}' .
 		'.search-submit{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}' .
