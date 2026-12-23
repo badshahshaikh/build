@@ -233,7 +233,8 @@ function b2b_lite_nav_visible_items() {
 function b2b_lite_nav_more_wrap( $items_html, $active, $instance ) {
 	$id = 'nav-more-panel-' . (int) $instance;
 	$btn_class = 'menu-link nav-more-toggle' . ( $active ? ' is-current' : '' );
-	return '<li class="menu-item menu-item-has-children nav-more" data-nav-more>'
+	$empty = '' === trim( (string) $items_html );
+	return '<li class="menu-item menu-item-has-children nav-more" data-nav-more' . ( $empty ? ' style="display:none"' : '' ) . '>'
 		. '<button type="button" class="' . esc_attr( $btn_class ) . '" aria-haspopup="true" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '" data-nav-more-toggle>'
 		. '<span class="nav-more-label">' . esc_html__( 'More', 'b2b-lite' ) . '</span>'
 		. '<svg class="nav-more-caret" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
