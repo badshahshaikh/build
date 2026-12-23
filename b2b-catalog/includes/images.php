@@ -238,3 +238,18 @@ function b2b_picture( $attachment_id, $size = 'b2b-card', $attr = array() ) {
 function b2b_the_picture( $attachment_id, $size = 'b2b-card', $attr = array() ) {
 	echo b2b_picture( $attachment_id, $size, $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in helper.
 }
+
+/**
+ * Lazy-load oEmbed iframes (e.g. the featured vlog) so third-party
+ * players do not download until they are near the viewport.
+ *
+ * @param string $html oEmbed HTML.
+ * @return string
+ */
+function b2b_lazy_oembed_iframe( $html ) {
+	if ( false !== strpos( $html, '<iframe' ) && false === strpos( $html, 'loading=' ) ) {
+		$html = str_replace( '<iframe', '<iframe loading="lazy"', $html );
+	}
+	return $html;
+}
+add_filter( 'oembed_dataparse', 'b2b_lazy_oembed_iframe' );

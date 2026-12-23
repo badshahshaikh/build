@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Front page.
  *
@@ -44,7 +44,7 @@ if ( ! empty( $b2b_featured_query->posts[0] ) ) {
 
 <section class="hero hero-video">
 	<div class="hero-video-bg" aria-hidden="true">
-		<video class="hero-video-media" autoplay muted loop playsinline preload="metadata">
+		<video class="hero-video-media" autoplay muted loop playsinline preload="metadata" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero-poster.jpg' ); ?>">
 			<source src="<?php echo esc_url( get_template_directory_uri() . '/assets/video/hero.mp4' ); ?>" type="video/mp4">
 		</video>
 		<span class="hero-video-overlay"></span>

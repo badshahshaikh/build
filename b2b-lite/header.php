@@ -47,7 +47,7 @@ $b2b_logo    = $b2b_logo_id ? wp_get_attachment_image_src( $b2b_logo_id, 'medium
 	<div class="container header-inner">
 		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
 			<?php if ( $b2b_logo ) : ?>
-				<img class="brand-logo" src="<?php echo esc_url( $b2b_logo[0] ); ?>" width="<?php echo esc_attr( $b2b_logo[1] ); ?>" height="<?php echo esc_attr( $b2b_logo[2] ); ?>" alt="<?php echo esc_attr( $b2b_company['company_name'] ?? get_bloginfo( 'name' ) ); ?>" />
+				<img class="brand-logo" src="<?php echo esc_url( $b2b_logo[0] ); ?>" width="<?php echo esc_attr( $b2b_logo[1] ); ?>" height="<?php echo esc_attr( $b2b_logo[2] ); ?>" alt="<?php echo esc_attr( $b2b_company['company_name'] ?? get_bloginfo( 'name' ) ); ?>" loading="eager" fetchpriority="high" decoding="async" />
 			<?php else : ?>
 				<span class="brand-mark"><?php echo b2b_lite_icon( 'star', 22 ); ?></span>
 				<span class="brand-text">

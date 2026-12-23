@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * B2B Lite theme functions.
  *
