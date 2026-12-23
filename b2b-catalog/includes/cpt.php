@@ -238,7 +238,9 @@ function b2b_search_form( $form = '' ) {
 	$value = get_search_query();
 	$uid   = wp_unique_id( 'b2b-search-' );
 
-	return '<form role="search" method="get" class="search-form" action="' . esc_url( home_url( '/' ) ) . '">' .
+	return '<form role="search" style="
+    margin: auto;
+" method="get" class="search-form" action="' . esc_url( home_url( '/' ) ) . '">' .
 		'<label class="screen-reader-text" for="' . esc_attr( $uid ) . '">' . esc_html__( 'Search products', 'b2b-catalog' ) . '</label>' .
 		'<input type="search" id="' . esc_attr( $uid ) . '" class="search-field" name="s" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr__( 'Search products…', 'b2b-catalog' ) . '" />' .
 		'<input type="hidden" name="post_type" value="product" />' .
