@@ -15,6 +15,38 @@
 		var navToggle = document.querySelector( '.nav-toggle' );
 		var nav = document.getElementById( 'site-nav' );
 
+		/* Logo intro overlay: plays once per session (template-parts/intro.php).
+		   Click or Escape skips; ?zk-intro=1 forces a replay. */
+		(function () {
+			var intro = document.querySelector( '.zk-intro' );
+			if ( ! intro ) {
+				return;
+			}
+			var drop = function () {
+				if ( intro.parentNode ) {
+					intro.parentNode.removeChild( intro );
+				}
+			};
+			if ( document.documentElement.classList.contains( 'zk-seen' ) || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+				drop();
+				return;
+			}
+			var hide = function () {
+				intro.classList.add( 'zk-done' );
+				try {
+					sessionStorage.setItem( 'zk_intro', '1' );
+				} catch ( e ) {}
+				setTimeout( drop, 350 );
+			};
+			setTimeout( hide, 2700 );
+			intro.addEventListener( 'click', hide );
+			document.addEventListener( 'keydown', function ( e ) {
+				if ( e.key === 'Escape' ) {
+					hide();
+				}
+			} );
+		})();
+
 		/* Sticky header shadow */
 		if ( header ) {
 			var onScroll = function () {

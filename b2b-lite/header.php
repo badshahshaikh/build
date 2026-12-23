@@ -14,12 +14,13 @@ $b2b_logo    = $b2b_logo_id ? wp_get_attachment_image_src( $b2b_logo_id, 'medium
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<script>document.documentElement.classList.add('js');</script>
+	<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('zk_intro')&&location.search.indexOf('zk-intro=1')<0)document.documentElement.classList.add('zk-seen')}catch(e){}</script>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main"><?php esc_html_e( 'Skip to content', 'b2b-lite' ); ?></a>
+<?php get_template_part( 'template-parts/intro' ); ?>
 
 <?php $b2b_address_flat = isset( $b2b_company['address'] ) ? trim( (string) preg_replace( '/\s+/', ' · ', $b2b_company['address'] ) ) : ''; ?>
 <div class="topbar">
