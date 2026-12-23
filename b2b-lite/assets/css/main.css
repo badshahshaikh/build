@@ -21,3 +21,31 @@
 @keyframes zkOut{to{opacity:0;visibility:hidden;pointer-events:none}}
 html.zk-seen .zk-intro,.zk-intro.zk-done{display:none}
 @media (prefers-reduced-motion:reduce){.zk-intro{display:none}}
+
+
+/* ===== Product catalogue polish: breadcrumb bar, compact archive hero, card type scale ===== */
+.breadcrumbs{background:var(--bg);border-bottom:1px solid var(--line);padding:11px 0;font-size:.86rem}
+.breadcrumbs ol{gap:10px;align-items:center}
+.breadcrumbs li+li::before{content:"\203A";margin-right:10px;color:#cfa39d;font-weight:700}
+.breadcrumbs a{color:var(--muted);font-weight:600}
+.breadcrumbs [aria-current]{color:var(--ink);font-weight:700}
+.post-type-archive-product .page-hero,.tax-product_category .page-hero{padding:26px 0 22px}
+.post-type-archive-product .page-hero h1,.tax-product_category .page-hero h1{font-size:clamp(1.9rem,3.4vw,2.6rem)}
+.post-type-archive-product .catalogue-layout,.tax-product_category .catalogue-layout{padding-top:24px}
+.card-body{padding:18px}
+.card-cat{font-size:.72rem;margin-bottom:7px}
+.card-title{font-size:1.125rem;line-height:1.3;min-height:0;margin:0 0 7px}
+.card-excerpt-2{font-size:.9rem;line-height:1.55;margin:0 0 14px}
+.card-meta{border-top:1px solid var(--line);padding-top:12px;gap:7px}
+.card-meta dt{flex-basis:76px;font-size:.7rem;font-weight:800;letter-spacing:.07em;color:#9a9ca3}
+.card-meta dd{font-size:.92rem;font-weight:700}
+.card-footer{padding-top:14px}
+.card-link{font-size:.88rem}
+.product-facts span{font-size:.7rem;letter-spacing:.07em}
+.product-facts strong{font-size:.95rem}
+@media (max-width:640px){
+.card-body{padding:14px}
+.card-title{font-size:1rem}
+.card-meta dt{flex-basis:56px;font-size:.66rem}
+.card-meta dd{font-size:.84rem}
+}
