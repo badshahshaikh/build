@@ -49,3 +49,8 @@ html.zk-seen .zk-intro,.zk-intro.zk-done{display:none}
 .card-meta dt{flex-basis:56px;font-size:.66rem}
 .card-meta dd{font-size:.84rem}
 }
+
+
+/* ===== Pagination fix: the_posts_pagination wraps items in .nav-links (was stacking vertically) ===== */
+.pagination .nav-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pagination .page-numbers.next,.pagination .page-numbers.prev{padding:0 14px}
